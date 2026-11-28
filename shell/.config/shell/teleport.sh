@@ -2,8 +2,8 @@
 # @author nate zhou
 # @since 2025,2026
 
-alias ,.="~/Documents/heart"
-alias ,h="~/Documents/heart"
+alias ,.="~/dotfiles"
+alias ,h="~/dotfiles"
 alias ,n="~/Documents/note"
 alias ,bi="/run/media/"
 alias ,br="$XDG_RUNTIME_DIR"
