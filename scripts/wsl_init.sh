@@ -149,15 +149,6 @@ pacman_install btop
 pacman_install htop
 pacman_install wget
 
-if command -v ranger >/dev/null 2>&1; then
-  echo -e "${COLOR_GREEN}ranger is intalled${COLOR_NC}"
-  ln -sf "${HOME}/dev/install-arch/config/ranger" "${HOME}/.config/ranger"
-else
-  echo -e "${COLOR_YELLOW}ranger is not install${COLOR_NC}"
-  pip3 install setuptools
-  trizen_install ranger-git
-fi
-
 pacman_install openbsd-netcat
 pacman_install pkgfile
 pacman_install man

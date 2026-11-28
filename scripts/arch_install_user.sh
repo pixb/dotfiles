@@ -250,14 +250,6 @@ else
   export PATH="$HOME/.local/bin:$PATH"
 fi
 
-# === ranger ===
-uv pip install --system setuptools || true
-aur_install ranger-git
-
-cd ${DOTFILES_PATH}
-stow -t ~ ranger
-cd ${SCRIPT_DIR}
-
 # === lf (file manager; scope previewer deployed with the .local package) ===
 pacman_install lf bat chafa catimg w3m ffmpegthumbnailer mediainfo perl-image-exiftool python-mutagen
 

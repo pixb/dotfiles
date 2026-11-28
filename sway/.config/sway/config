@@ -75,7 +75,7 @@ exec dbus-update-activation-environment --systemd DISPALY WAYLAND_DISPLAY XDG_CU
     # Start a terminal
     bindsym $mod+Return exec $term
     bindsym $mod+Shift+Return exec $term -T "Floating Term"
-    bindsym $mod+r exec $term ranger
+    bindsym $mod+r exec $term lf
 
     # Kill focused window
     bindsym $mod+Shift+q kill
