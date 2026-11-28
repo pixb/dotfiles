@@ -42,4 +42,4 @@ menu() {
 
 selected_file="$(list_tracked_files | menu)"
 
-[ -n "$selected_file" ] && $term $EDITOR "$selected_file"
+[ -n "$selected_file" ] && $term $EDITOR "$HEART/$selected_file"
