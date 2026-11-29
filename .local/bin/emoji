@@ -1,0 +1,40 @@
+#!/usr/bin/sh
+# @author nate zhou
+# @since 2025,2026
+# emoji selector
+# imported from reference dotfiles 2026-11-29, adapted for pix:
+#   - absolute menu path, fzf fallback and clipboard guard
+
+EMOJI_CACHE="${HOME}/.local/share/emoji-test.txt"
+EMOJI_REMOTE="https://unicode.org/Public/emoji/latest/emoji-test.txt"
+
+if [ "$XDG_SESSION_TYPE" = "wayland" ]; then
+    menu="${HOME}/.local/bin/wmenu-color"
+    clipboard="wl-copy"
+elif [ -n "$XAUTHORITY" ]; then
+    menu="dmenu"
+    clipboard="xsel -b"
+fi
+
+[ -f "$EMOJI_CACHE" ] || curl -fsSL "$EMOJI_REMOTE" > "$EMOJI_CACHE" || exit 1
+
+chooser() {
+    if [ "$XDG_SESSION_TYPE" != "tty" ] && [ -n "$menu" ]; then
+        $menu -i -l 9 -p "$(basename "$0")"
+    else
+        command fzf --prompt 'emoji '
+    fi
+}
+
+selected="$(cut -d'#' -f2- "$EMOJI_CACHE" \
+    | sed '0,/group:/{//!d;}; /^\s*$/d' \
+    | chooser \
+    | cut -d' ' -f2)"
+
+[ -z "$selected" ] && exit 0
+
+if [ -n "$clipboard" ]; then
+    printf '%s' "$selected" | $clipboard
+else
+    printf '%s\n' "$selected"
+fi
