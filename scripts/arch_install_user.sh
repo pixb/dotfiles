@@ -149,6 +149,7 @@ stow -t ~ vim
 stow -t ~ zsh
 stow -t ~ git
 stow -t ~ shell
+stow -t ~ fzf
 stow -t ~ go
 stow -t ~ gnupg
 stow -t ~ readline
