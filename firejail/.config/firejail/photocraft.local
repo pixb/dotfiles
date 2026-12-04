@@ -1,0 +1,12 @@
+# @author nate zhou
+# @since 2026
+
+include blacklist-gpg.local
+# persist editor state/preferences across sandboxed runs
+noblacklist ${HOME}/.config/photocraft
+read-write ${HOME}/.config/photocraft
+noblacklist ${HOME}/Documents/photocraft
+noblacklist ${HOME}/Pictures/*
+include blacklist-common.local
+
+net none
