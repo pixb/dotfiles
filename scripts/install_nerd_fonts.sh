@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
 COLOR_GREEN='\033[0;32m'
 COLOR_RED='\033[0;31m'
@@ -14,12 +14,26 @@ for cmd in wget unzip fc-cache; do
 done
 
 DOWNLOADS_PATH="${HOME}/Downloads"
+FONT_ROOT="/usr/share/fonts"
+OTF_DIR="${FONT_ROOT}/OTF"
+TTF_DIR="${FONT_ROOT}/TTF"
+
+mkdir -p "$DOWNLOADS_PATH"
+
+run_as_root() {
+  if [ "$(id -u)" -eq 0 ] || [ -w "$FONT_ROOT" ]; then
+    "$@"
+  else
+    sudo "$@"
+  fi
+}
 
 install_font() {
   local name="$1"
   local check_file="$2"
   local zip_url="$3"
-  local zip_name="$(basename "$zip_url")"
+  local zip_name
+  zip_name="$(basename "$zip_url")"
 
   if [ -f "$check_file" ]; then
     echo -e "${COLOR_GREEN}${name} is installed${COLOR_NC}"
@@ -37,30 +51,32 @@ install_font() {
   fi
 
   local extract_dir="${DOWNLOADS_PATH}/${name}"
+  rm -rf "$extract_dir"
   mkdir -p "$extract_dir"
   unzip -q -o "${DOWNLOADS_PATH}/${zip_name}" -d "$extract_dir"
 
-  local moved=0
-  local use_sudo=""
-  if [ ! -w /usr/share/fonts/OTF/ ] 2>/dev/null; then
-    if sudo -n true 2>/dev/null; then
-      use_sudo="sudo"
-    else
-      echo -e "${COLOR_YELLOW}Need sudo password for font installation${COLOR_NC}"
-      use_sudo="sudo"
-    fi
-  fi
-  for f in "$extract_dir"/*.otf; do
-    [ -f "$f" ] && $use_sudo mv "$f" /usr/share/fonts/OTF/ && moved=1
-  done
-  for f in "$extract_dir"/*.ttf; do
-    [ -f "$f" ] && $use_sudo mv "$f" /usr/share/fonts/TTF/ && moved=1
-  done
+  run_as_root mkdir -p "$OTF_DIR" "$TTF_DIR"
 
-  if [ "$moved" -eq 1 ]; then
-    echo -e "${COLOR_GREEN}${name} installed successfully${COLOR_NC}"
+  local moved=0
+  local f
+  while IFS= read -r -d '' f; do
+    case "$f" in
+      *.otf|*.OTF)
+        run_as_root mv -f "$f" "$OTF_DIR/"
+        moved=$((moved + 1))
+        ;;
+      *.ttf|*.TTF)
+        run_as_root mv -f "$f" "$TTF_DIR/"
+        moved=$((moved + 1))
+        ;;
+    esac
+  done < <(find "$extract_dir" -type f \( -iname '*.otf' -o -iname '*.ttf' \) -print0)
+
+  if [ "$moved" -gt 0 ]; then
+    echo -e "${COLOR_GREEN}${name} installed successfully (${moved} font files)${COLOR_NC}"
   else
     echo -e "${COLOR_RED}${name} - no font files found in archive${COLOR_NC}"
+    return 1
   fi
 
   rm -rf "$extract_dir"

@@ -80,6 +80,8 @@ pacman_install slurp
 pacman_install code
 pacman_install dbeaver
 trizen_install flameshot-git
+# layer-based image editor (GIMP replacement)
+trizen_install photocraft-bin
 
 pacman_install swaybg
 mkdir -p "${HOME}/Pictures/wallpapers"
