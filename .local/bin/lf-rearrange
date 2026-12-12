@@ -12,8 +12,10 @@ LIST="${XDG_RUNTIME_DIR}/rifle"
 lf -remote "query $id files" > "$LIST"
 
 # Make the currently focused file the first on the list
-# Disable regexp because some filename patterns would result in an empty match
-num=$(grep -Fn "$1" "$LIST" | cut -d: -f1)
+# Match the whole line (-x) so a name that prefixes another (a.mp4 vs
+# a.mp4.report.json) does not yield multiple line numbers; fixed string (-F)
+# because filename patterns would otherwise be read as a regexp.
+num=$(grep -Fxn "$1" "$LIST" | cut -d: -f1)
 head=$(tail -n +"$num" "$LIST")
 tail=$(head -n $((num - 1)) "$LIST")
 

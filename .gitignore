@@ -66,3 +66,7 @@ gnupg/.gnupg/trustdb.gpg
 
 # zig 工具链及其库文件 (安装产物，非手写配置)
 zsh/.local/zig/
+
+# BBS 文章草稿与封面生成产物（pix-bbs-tech-article-skill）
+articles/
+covers/
