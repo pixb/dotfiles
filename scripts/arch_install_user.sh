@@ -131,6 +131,9 @@ if [ ! -e /usr/local/bin/js ] && [ ! -L /usr/local/bin/js ]; then
   sudo ln -s /usr/bin/js140 /usr/local/bin/js
 fi
 
+# JSON processor (`jq`)
+pacman_install jq
+
 if [ ! -e "${XDG_DATA_HOME}/npm-global" ]; then
   mkdir -p "${XDG_DATA_HOME}/npm-global"
 fi
