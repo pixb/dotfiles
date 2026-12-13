@@ -65,7 +65,16 @@ gnupg/.gnupg/pubring.kbx~
 gnupg/.gnupg/trustdb.gpg
 
 # zig 工具链及其库文件 (安装产物，非手写配置)
-zsh/.local/zig/
+zsh/.local/opt/
+
+# Tela/Sfumato AI 运行时安装产物 (经 ~/.local 软链接落到仓库内，非手写配置)
+zsh/.local/assets/
+zsh/.local/include/
+zsh/.local/lib/
+zsh/.local/presets/
+zsh/.local/LICENSE
+zsh/.local/LICENSE.LGPL-2.1
+zsh/.local/THIRD_PARTY_NOTICES.txt
 
 # BBS 文章草稿与封面生成产物（pix-bbs-tech-article-skill）
 articles/

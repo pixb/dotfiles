@@ -162,6 +162,18 @@ mkdir -p "${HOME}/.local"
 stow --no-folding -t ~/.local .local
 cd ${SCRIPT_DIR}
 
+# === drop stale symlinks from the pre-XDG layout ===
+# These used to point at flat files that now live in stow-managed .config packages;
+# stow leaves them behind, so remove any that still dangle.
+for legacy_link in \
+  "${HOME}/.gitconfig" "${HOME}/.gitignore_global" "${HOME}/.gitmessage" \
+  "${HOME}/.pl10krc" "${HOME}/.pl10krc2" "${HOME}/.config/ranger"; do
+  if [ -L "${legacy_link}" ] && [ ! -e "${legacy_link}" ]; then
+    rm -f "${legacy_link}"
+    echo -e "${COLOR_GREEN}removed stale symlink: ${legacy_link}${COLOR_NC}"
+  fi
+done
+
 export SDKMAN_DIR="${SDKMAN_DIR:-${HOME}/.local/share/sdkman}"
 if [ -e ${SDKMAN_DIR}/bin/sdkman-init.sh ]; then
   echo -e "${COLOR_GREEN}sdkman is installed${COLOR_NC}"
