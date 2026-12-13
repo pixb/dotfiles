@@ -124,6 +124,13 @@ systemctl_start() {
 
 pacman_install nodejs npm
 
+# SpiderMonkey JS shell: Arch ships it as the versioned package js140, whose
+# binary is /usr/bin/js140. Expose the conventional `js` command as a symlink.
+pacman_install js140
+if [ ! -e /usr/local/bin/js ] && [ ! -L /usr/local/bin/js ]; then
+  sudo ln -s /usr/bin/js140 /usr/local/bin/js
+fi
+
 if [ ! -e "${XDG_DATA_HOME}/npm-global" ]; then
   mkdir -p "${XDG_DATA_HOME}/npm-global"
 fi
