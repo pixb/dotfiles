@@ -89,6 +89,7 @@ systemctl status <name>.mount
 | 主机 | 共享 | 挂载点 | 凭据 |
 |---|---|---|---|
 | 192.168.1.200 | work | `~/mnt/192.168.1.200/work` | `/etc/samba/credentials/192.168.1.200` |
+| 192.168.1.21 | work | `~/mnt/192.168.1.21/work` | `/etc/samba/credentials/192.168.1.21` |
 
 ## 挂载选项说明
 
