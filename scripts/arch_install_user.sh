@@ -124,6 +124,16 @@ systemctl_start() {
 
 pacman_install nodejs npm
 
+# SpiderMonkey JS shell: Arch ships it as the versioned package js140, whose
+# binary is /usr/bin/js140. Expose the conventional `js` command as a symlink.
+pacman_install js140
+if [ ! -e /usr/local/bin/js ] && [ ! -L /usr/local/bin/js ]; then
+  sudo ln -s /usr/bin/js140 /usr/local/bin/js
+fi
+
+# JSON processor (`jq`)
+pacman_install jq
+
 if [ ! -e "${XDG_DATA_HOME}/npm-global" ]; then
   mkdir -p "${XDG_DATA_HOME}/npm-global"
 fi
@@ -161,6 +171,18 @@ mkdir -p "${HOME}/.local"
 # that install there (uv, pip) do not write into the dotfiles repo.
 stow --no-folding -t ~/.local .local
 cd ${SCRIPT_DIR}
+
+# === drop stale symlinks from the pre-XDG layout ===
+# These used to point at flat files that now live in stow-managed .config packages;
+# stow leaves them behind, so remove any that still dangle.
+for legacy_link in \
+  "${HOME}/.gitconfig" "${HOME}/.gitignore_global" "${HOME}/.gitmessage" \
+  "${HOME}/.pl10krc" "${HOME}/.pl10krc2" "${HOME}/.config/ranger"; do
+  if [ -L "${legacy_link}" ] && [ ! -e "${legacy_link}" ]; then
+    rm -f "${legacy_link}"
+    echo -e "${COLOR_GREEN}removed stale symlink: ${legacy_link}${COLOR_NC}"
+  fi
+done
 
 export SDKMAN_DIR="${SDKMAN_DIR:-${HOME}/.local/share/sdkman}"
 if [ -e ${SDKMAN_DIR}/bin/sdkman-init.sh ]; then
