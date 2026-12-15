@@ -19,10 +19,12 @@
 ```
 etc/
 ├── samba/
-│   └── credentials.example        # 凭据模板（可进 git）
+│   └── credentials.example                  # 凭据模板（可进 git）
 └── systemd/system/
-    ├── home-pix-mnt-192.168.1.200-work.mount       # 实际挂载
-    └── home-pix-mnt-192.168.1.200-work.automount   # 按需触发
+    ├── home-pix-mnt-192.168.1.3-Download.{mount,automount}
+    ├── home-pix-mnt-192.168.1.18-work.{mount,automount}
+    ├── home-pix-mnt-192.168.1.21-work.{mount,automount}
+    └── home-pix-mnt-192.168.1.200-work.{mount,automount}
 ```
 
 unit 文件名由挂载点路径决定，用 `systemd-escape -p --suffix=mount <绝对路径>` 生成。
@@ -56,7 +58,7 @@ sudo install -d -m 755 -o "$USER" -g "$USER" "$HOME/mnt/<IP>/<共享名>"
 
 ### 4. 生成 unit 文件
 
-复制现有 unit，改 4 处：
+复制现有 unit，改 5 处：
 - 文件名（`systemd-escape -p --suffix=mount /home/pix/mnt/<IP>/<共享名>`）
 - `Description`
 - `What=` → `//<IP>/<共享名>`
@@ -88,8 +90,10 @@ systemctl status <name>.mount
 
 | 主机 | 共享 | 挂载点 | 凭据 |
 |---|---|---|---|
-| 192.168.1.200 | work | `~/mnt/192.168.1.200/work` | `/etc/samba/credentials/192.168.1.200` |
+| 192.168.1.3 | Download | `~/mnt/192.168.1.3/Download` | `/etc/samba/credentials/192.168.1.3` |
+| 192.168.1.18 | work | `~/mnt/192.168.1.18/work` | `/etc/samba/credentials/192.168.1.18` |
 | 192.168.1.21 | work | `~/mnt/192.168.1.21/work` | `/etc/samba/credentials/192.168.1.21` |
+| 192.168.1.200 | work | `~/mnt/192.168.1.200/work` | `/etc/samba/credentials/192.168.1.200` |
 
 ## 挂载选项说明
 
@@ -100,11 +104,30 @@ uid=1000,gid=1000         文件属主为当前用户
 file_mode=0644,dir_mode=0755  文件/目录权限
 nofail                    挂载失败不阻塞启动
 rsize/wsize=1048576       大读写缓冲（SMB3 性能）
-cache=loose               客户端缓存策略（个人环境够用）
+actimeo=0                 禁用属性/目录缓存，服务端新建文件立即可见（替代 cache=loose）
 TimeoutIdleSec=600        (automount) 空闲 10 分钟自动卸载
 ```
 
+`actimeo=0` 只关掉元数据/目录项缓存，数据页缓存仍按默认 `cache=strict` 工作，
+所以大文件读写性能基本不受影响；但每次 `ls`/`stat` 都会走服务端。
+
 ## 排错记录
+
+### 服务端新建文件本地看不到（目录列表不刷新）
+
+原因：cifs 会缓存目录项和属性（原先的 `cache=loose` 更激进），服务端新建的文件
+在缓存过期前不会出现在本地 `ls` 或文件管理器里。
+
+解决：所有 unit 的 `Options=` 已改为 `actimeo=0`（仅关元数据/目录缓存）。
+改完后需重新挂载才生效：
+
+```shell
+sudo systemctl daemon-reload
+sudo umount "$HOME/mnt/<IP>/<共享名>"   # 下次访问由 automount 重新挂载
+```
+
+临时应急（不想重挂）：文件管理器按 `F5` 刷新，或
+`sudo sh -c 'echo 2 > /proc/sys/vm/drop_caches'` 清 dentry 缓存。
 
 ### `mount error(95): Operation not supported` + `Dialect not supported by server`
 
