@@ -10,6 +10,7 @@ source ~/.config/lf/teleport.conf
 source ~/.config/lf/local.conf
 
 set watch true
+set period 5
 set shell /usr/bin/sh
 set shellopts '-eu'
 set ifs "\n"
