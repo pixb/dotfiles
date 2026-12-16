@@ -507,7 +507,9 @@ cd "${SCRIPT_DIR}"
 # allowScripts, and this package's postinstall fetches/links the native binary,
 # so allow it explicitly. The old allow-list named `opencode-ai` (the wrong
 # package), leaving a stub launcher that errored with
-# "postinstall script was not run".
+# "postinstall script was not run". The legacy `opencode-ai` also owns the
+# `opencode` bin, so remove it first to avoid an EEXIST install failure.
+npm uninstall -g opencode-ai >/dev/null 2>&1 || true
 npm install -g --allow-scripts=@opencode/cli @opencode/cli || true
 
 # === pi agent ===
