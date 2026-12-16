@@ -501,7 +501,14 @@ cd "${DOTFILES_PATH}"
 stow -t ~ herdr
 cd "${SCRIPT_DIR}"
 
-npm install -g --allow-scripts=opencode-ai opencode-ai || true
+# opencode v2 is published as the scoped package @opencode/cli; the legacy
+# `opencode-ai` name still exists but its `latest` is the old 1.x line, so use
+# the scoped name to stay on v2. npm blocks install scripts not covered by
+# allowScripts, and this package's postinstall fetches/links the native binary,
+# so allow it explicitly. The old allow-list named `opencode-ai` (the wrong
+# package), leaving a stub launcher that errored with
+# "postinstall script was not run".
+npm install -g --allow-scripts=@opencode/cli @opencode/cli || true
 
 # === pi agent ===
 npm install -g --ignore-scripts @earendil-works/pi-coding-agent || true
